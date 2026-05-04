@@ -686,9 +686,7 @@ def write_dmem_log(dmem, path):
 
 def main():
     #modified imem load to read from file in the command line argumet (or this case the pipeline tester.py) 
-    print("DEBUG argv:", sys.argv)
     filename = sys.argv[1] if len(sys.argv) > 1 else "hex_inst.txt"
-    print(f"DEBUG: loading {filename}")
     imem = load_imem_from_file(filename)
     regs = [0] * 32
     dmem = {}
