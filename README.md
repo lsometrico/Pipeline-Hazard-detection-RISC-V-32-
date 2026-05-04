@@ -53,18 +53,19 @@ total instructions = 31
 load use stalls = 0
 control stalls = 0
 total stalls = 0
+forwarding count = 4
 pipeline_cpi = 1.12903
 ```
 
 Comparison table (example taken from result.txt):
 ```
-Test Program          Total Cycles  Load Use Stalls  Total Stalls  Pipeline CPI  Control Stalls
-Baseline              34            0                0             1.12903       0
-Load-Use Hazard       36            2                2             1.19355       0
-Control Hazard        35            0                1             1.2           1
-Heavy-Load Use Hazard 37            3                3             1.22581       0
-Heavy-Control Hazard  36            0                2             1.27586       2
-Assignment inst       39            2                5             1.42857       3
+Test Program          Total Cycles  Load Use Stalls  Total Stalls  Control Stalls  Forwarding Count  Pipeline CPI 
+Baseline              34            0                0             0               4                 1.12903
+Load-Use Hazard       36            2                2             0               5                 1.19355
+Control Hazard        35            0                1             1               2                 1.2
+Heavy-Load Use Hazard 37            3                3             0               8                 1.22581
+Heavy-Control Hazard  36            0                2             2               4                 1.27586
+Assignment inst       39            2                5             0               10                1.42857
 ```
 
 ---
