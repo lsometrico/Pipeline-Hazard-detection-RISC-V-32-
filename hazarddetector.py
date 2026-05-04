@@ -485,7 +485,6 @@ def will_write_c(c):
     return c["RegWrite"] == 1
 
 
-def forwarding_select(src_reg, ex_mem, mem_wb):
     """
     #: implement forwarding decision for a source register used in EX stage.
 
@@ -506,6 +505,7 @@ def forwarding_select(src_reg, ex_mem, mem_wb):
       - Never forward to src_reg==0 (x0)
       - EX/MEM forwarding cannot provide load data (not available until MEM/WB)
     """
+def forwarding_select(src_reg, ex_mem, mem_wb):
     
     if src_reg == 0:
         return 0, 0
@@ -540,7 +540,19 @@ def forwarding_select(src_reg, ex_mem, mem_wb):
     # Stall action (in main loop):
     #  - freeze PC and IF/ID (no new fetch)
     #  - insert bubble into ID/EX for 1 cycle
-      
+    #  - let EX/MEM and MEM/WB proceed as normal (no need to stall them)
+    
+# summary of the load-use hazard detection:
+
+    #check if id_ex is valid and has control signals, and if it is a load instruction
+    #if not, then there is no hazard and we can return False
+    #if id_ex is not valid or has no control signals, return False
+    #if id_ex is not a load instruction, return False
+    #if if_id is not valid, return False (no instruction to cause hazard)
+    #if id_ex is a load instruction, get the destination register (rd)
+    #if rd is 0, return False (no hazard since x0 is hardwired to 0)
+    #decode the instruction in if_id to get its source registers (rs1 and rs2
+    #if if_id instruction uses rs1 and rs1 matches load rd, return True (hazard) 
     
 def load_use_hazard(if_id, id_ex):
     if not id_ex["valid"] or id_ex["c"] is None:
@@ -697,6 +709,7 @@ def main():
     load_use_stalls = 0
     control_stalls = 0
     total_stalls = 0
+    forwarding_count = 0
 
     # Pipeline registers (latched at end of each cycle)
     if_id = make_if_id()
@@ -803,9 +816,13 @@ def main():
             d = id_ex["d"]
             
             fwd1, fwd_val1 = forwarding_select(id_ex["rs1"], ex_mem, mem_wb)
+            if fwd1:
+                forwarding_count += 1
             rs1_val = fwd_val1 if fwd1 else id_ex["rs1_val"]
             
             fwd2, fwd_val2 = forwarding_select(id_ex["rs2"], ex_mem, mem_wb)
+            if fwd2:
+                forwarding_count += 1
             rs2_val = fwd_val2 if fwd2 else id_ex["rs2_val"]
             
             imm = id_ex["imm"]
@@ -971,6 +988,7 @@ def main():
     print("load use stalls =", load_use_stalls)
     print("control stalls =", control_stalls)
     print("total stalls =", total_stalls)
+    print("forwarding count =", forwarding_count)  
     print("pipeline_cpi =", round(cpi, 5))
     print("wrote trace.log, regs_final.log, dmem_final.log")
 

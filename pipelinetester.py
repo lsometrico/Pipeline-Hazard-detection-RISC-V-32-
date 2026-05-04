@@ -43,18 +43,21 @@ for name, program in test_programs:
             data["load_use_stalls"] = int(line.split("=")[1].strip())
         elif "total stalls" in line:
             data["total_stalls"] = int(line.split("=")[1].strip())
-        elif "pipeline_cpi" in line:
-            data["pipeline_cpi"] = float(line.split("=")[1].strip())
         elif "control stalls" in line:
             data["control_stalls"] = int(line.split("=")[1].strip())
+        elif "forwarding count" in line:
+            data["forwarding_count"] = int(line.split("=")[1].strip())
+    
+        elif "pipeline_cpi" in line:
+            data["pipeline_cpi"] = float(line.split("=")[1].strip())
 
     # append the results to the simulator outputs list
-    simulator_outputs.append((name, data.get("cycles", 0), data.get("load_use_stalls", 0), data.get("total_stalls", 0), data.get("pipeline_cpi", 0.0), data.get("control_stalls", 0)))
+    simulator_outputs.append((name, data.get("cycles", 0), data.get("load_use_stalls", 0), data.get("total_stalls", 0), data.get("pipeline_cpi", 0.0), data.get("control_stalls", 0), data.get("forwarding_count", 0)))
 # print the results in a nice format; gives out which program it was, total cycles, load use stalls and total stalls 
-print(f"{'Test Program':<20} {'Total Cycles':<15} {'Load Use Stalls':<20} {'Total Stalls':<15} {'Pipeline CPI':<15} {'Control Stalls':<15}")
+print(f"{'Test Program':<20} {'Total Cycles':<15} {'Load Use Stalls':<20} {'Total Stalls':<15} {'Control Stalls':<15} {'Forwarding Count':<15} {'Pipeline CPI':<15}")
 
-for name, total_cycles, load_use_stalls, total_stalls, pipeline_cpi, control_stalls in simulator_outputs:
-    print(f"{name:<20} {total_cycles:<15} {load_use_stalls:<20} {total_stalls:<15} {pipeline_cpi:<15} {control_stalls:<15}")
+for name, total_cycles, load_use_stalls, total_stalls, pipeline_cpi, control_stalls, forwarding_count in simulator_outputs:
+    print(f"{name:<20} {total_cycles:<15} {load_use_stalls:<20} {total_stalls:<15} {control_stalls:<15} {forwarding_count:<15} {pipeline_cpi:<15}")
     
 
 
